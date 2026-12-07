@@ -293,7 +293,7 @@ async function chamar(metodo, dados) {
   const r = await fetch(API_URL, op);  // sem Content-Type: evita bloqueio CORS do Apps Script
   if (!r.ok) throw new Error('Falha de conexão (' + r.status + ').');
   const j = await r.json();
-  if (!j.ok) throw new Error(j.erro || 'Erro desconhecido.');
+  if (!j.ok) { const e = new Error(j.erro || 'Erro desconhecido.'); e.bloqueado = !!j.bloqueado; throw e; }
   return j;
 }
 
@@ -349,7 +349,10 @@ function mostraTotais(t) {
   $('pend').textContent = t.pendentes ? t.pendentes + (t.pendentes === 1 ? ' envio aguardando' : ' envios aguardando') + ' validação' : '';
 }
 
-function erro(t) { const m = $('msg'); m.textContent = t; m.className = t ? 'msg erro' : 'msg'; }
+function erro(t, forte) {
+  const m = $('msg'); m.textContent = t; m.className = t ? 'msg erro' : 'msg';
+  m.style.fontWeight = forte ? '800' : ''; m.style.fontSize = forte ? '1.1rem' : '';
+}
 function limpar() { $('form').reset(); mostraCotas(); mostraPartilha(); erro(''); }
 
 async function copiar(btn) {
@@ -389,6 +392,7 @@ $('form').addEventListener('submit', async e => {
     carregar();
   } catch (err) {
     if (/encerrad/i.test(err.message)) encerrar(err.message);
+    else if (err.bloqueado) erro(err.message, true);
     else erro(err.message === 'Failed to fetch' ? 'Não consegui conectar. Verifique a internet e tente de novo.' : err.message);
   } finally {
     b.disabled = false; b.textContent = 'Enviar';
