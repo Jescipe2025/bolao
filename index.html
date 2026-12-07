@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f39200">
+<title>Bolão O Mundo É Uma Bola</title>
+<meta name="description" content="Mega-Sena acumulada: registre sua aposta no bolão.">
+<!-- Cartão de prévia no WhatsApp. Troque SEU-USUARIO pelo seu usuário do GitHub. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bolão O Mundo É Uma Bola · Mega-Sena acumulada">
+<meta property="og:description" content="Toque para registrar sua aposta. Cota de R$ 6,00.">
+<meta property="og:url" content="https://SEU-USUARIO.github.io/bolao/">
+<meta property="og:image" content="https://SEU-USUARIO.github.io/bolao/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<style>
+  :root { --laranja:#f39200; --laranja-claro:#ffb03b; --vinho:#8a1022; --ink:#1f1f1f; --muted:#6b6b6b;
+          --borda:#e2ddd5; --bg:#f5f2ed; --ok:#1f7a3f; --ok-bg:#e6f4ea; --erro-bg:#fbe8ea; --amarelo:#fff200; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
+         font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         display:flex; justify-content:center; padding:14px 14px 32px; }
+  .caixa { width:100%; max-width:440px; }
+
+  /* Cabeçalho */
+  .topo { position:relative; overflow:hidden; border-radius:18px; padding:20px 18px 18px;
+          background:linear-gradient(135deg, var(--laranja-claro), var(--laranja) 55%, #e07f00);
+          color:#1a1a1a; box-shadow:0 6px 18px rgba(200,110,0,.25); }
+  .topo .bola { position:absolute; right:-22px; top:-18px; width:118px; height:118px; opacity:.95;
+                animation:gira 14s linear infinite; }
+  @keyframes gira { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce) { .topo .bola { animation:none; } }
+  .topo small { display:block; font-weight:700; font-size:.78rem; letter-spacing:.02em; opacity:.8; }
+  .topo h1 { margin:2px 0 0; font-size:1.45rem; line-height:1.15; max-width:75%; }
+  .premio { display:inline-block; margin-top:10px; background:#1a1a1a; color:var(--amarelo);
+            font-weight:800; font-size:1.25rem; padding:6px 12px; border-radius:10px; }
+  .sorteio { margin-top:10px; font-size:.95rem; font-weight:600; }
+  .sorteio b { font-weight:800; }
+
+  /* Prazos */
+  .prazos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .prazos > div { background:#fff; border:1px solid var(--borda); border-radius:12px; padding:10px 12px; }
+  .prazos span { display:block; font-size:.74rem; color:var(--muted); font-weight:600; }
+  .prazos b { display:block; font-size:1rem; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .prazos .fim { border-color:var(--vinho); border-width:2px; display:flex; align-items:center; gap:12px; }
+  .prazos .fim .quando { flex:none; }
+  .lembrete { flex:1; display:flex; align-items:center; gap:8px; border-left:1px solid var(--borda); padding-left:12px;
+              font-size:.82rem; line-height:1.3; color:var(--ink); font-weight:600; }
+  .lembrete svg { width:26px; height:26px; flex:none; }
+  @media (max-width:480px) { .prazos .fim { flex-direction:column; align-items:flex-start; }
+    .lembrete { border-left:0; padding-left:0; border-top:1px solid var(--borda); padding-top:8px; } }
+  .prazos .fim b { color:var(--vinho); }
+  .falta { grid-column:1 / -1; text-align:center; background:var(--vinho) !important; color:#fff;
+           border-color:var(--vinho) !important; font-weight:700; font-size:.92rem; padding:8px !important; }
+  .fechado { background:#fff; border-radius:16px; padding:24px 18px; margin-top:12px; border:2px solid var(--vinho); text-align:center; }
+  .fechado h2 { margin:0 0 6px; color:var(--vinho); font-size:1.25rem; }
+  .fechado p { margin:0; color:var(--muted); }
+
+  /* Totais */
+  .totais { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .totais div { background:#fff; border:1px solid var(--borda); border-radius:12px; padding:10px 6px; text-align:center; }
+  .totais b { display:block; font-size:1.15rem; font-variant-numeric:tabular-nums; }
+  .totais span { font-size:.74rem; color:var(--muted); }
+  .pend { text-align:center; font-size:.8rem; color:var(--muted); margin-top:6px; min-height:1em; }
+
+  .ver-planilha { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px;
+                  padding:11px; border-radius:12px; background:#fff; border:1px solid var(--borda);
+                  color:var(--ink); font-weight:700; font-size:.95rem; text-decoration:none; }
+  .ver-planilha:hover { border-color:var(--laranja); }
+  .ver-planilha svg { width:20px; height:20px; flex:none; }
+
+  .partilha { margin-top:14px; border-radius:12px; padding:12px 14px; background:#1a1a1a; color:#fff; }
+  .partilha span { display:block; font-size:.8rem; opacity:.75; font-weight:600; }
+  .partilha b { display:block; font-size:1.45rem; color:var(--amarelo); font-variant-numeric:tabular-nums; margin-top:2px; }
+  .partilha small { display:block; font-size:.74rem; opacity:.6; margin-top:2px; }
+
+  /* Formulário */
+  form, .feito { background:#fff; border-radius:16px; padding:20px 18px; margin-top:12px; border:1px solid var(--borda); }
+  label { display:block; font-weight:700; font-size:.95rem; margin:14px 0 6px; }
+  label:first-child { margin-top:0; }
+  .dica { font-weight:400; color:var(--muted); font-size:.82rem; }
+  input { width:100%; font:inherit; font-size:1.25rem; padding:13px 14px; border:2px solid var(--borda);
+          border-radius:10px; background:#fff; }
+  input:focus { outline:none; border-color:var(--vinho); }
+  .atalhos { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .atalhos button { flex:1; min-width:56px; min-height:38px; padding:6px; font-size:.9rem; font-weight:600;
+                    background:var(--bg); color:var(--ink); border:1px solid var(--borda); border-radius:8px; }
+  .cotas { margin-top:6px; font-size:.9rem; color:var(--muted); min-height:1.3em; }
+  .cotas.ruim { color:var(--vinho); }
+  .botoes { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; }
+  button { font:inherit; font-weight:700; font-size:1.05rem; padding:14px; border-radius:10px; cursor:pointer; min-height:50px; }
+  .enviar { background:var(--vinho); color:#fff; border:2px solid var(--vinho); }
+  .enviar:disabled { opacity:.6; cursor:wait; }
+  .cancelar { background:#fff; color:var(--vinho); border:2px solid var(--vinho); }
+  .msg { margin-top:14px; padding:11px 12px; border-radius:10px; font-size:.93rem; display:none; }
+  .msg.erro { display:block; background:var(--erro-bg); color:var(--vinho); }
+
+  /* PIX */
+  .pix { margin-top:16px; border:2px dashed var(--laranja); border-radius:12px; padding:12px; background:#fffaf2; }
+  .pix .titulo { font-size:.82rem; color:var(--muted); font-weight:600; }
+  .pix .linha { display:flex; align-items:center; gap:8px; margin-top:4px; }
+  .pix code { flex:1; font-size:.98rem; font-weight:700; word-break:break-all; font-family:inherit; }
+  .pix .banco { font-size:.8rem; color:var(--muted); }
+  .pix button { min-height:40px; padding:8px 12px; font-size:.9rem; background:var(--laranja); color:#1a1a1a; border:0; white-space:nowrap; }
+  .pix .pagar { margin-top:8px; font-size:.92rem; }
+
+  /* Sucesso */
+  .feito { text-align:center; }
+  .feito .check { width:60px; height:60px; border-radius:50%; background:var(--ok-bg); color:var(--ok);
+                  display:grid; place-items:center; font-size:2rem; margin:0 auto 10px; }
+  .feito h2 { margin:0 0 4px; font-size:1.25rem; }
+  .feito p { margin:4px 0; color:var(--muted); }
+  .feito b.valor { color:var(--ink); font-size:1.5rem; display:block; margin:6px 0 2px; }
+  .feito .pix { text-align:left; }
+  /* Contato */
+  .contato { margin-top:14px; text-align:center; }
+  .contato p { margin:0 0 8px; font-size:.9rem; font-weight:700; color:var(--muted); }
+  .contato .botoes { margin-top:0; }
+  .contato a { display:flex; align-items:center; justify-content:center; gap:8px; min-height:50px; border-radius:10px;
+               font-weight:700; text-decoration:none; font-size:1rem; }
+  .contato a svg { width:22px; height:22px; flex:none; }
+  .contato .tel { background:#fff; color:var(--ink); border:2px solid var(--borda); }
+  .contato .zap { background:#25d366; color:#fff; border:2px solid #25d366; }
+  .contato small { display:block; margin-top:6px; color:var(--muted); font-size:.8rem; }
+  .oculto { display:none !important; }
+</style>
+</head>
+<body>
+<div class="caixa">
+
+  <header class="topo">
+    <svg class="bola" viewBox="0 0 100 100" aria-hidden="true">
+      <defs><radialGradient id="g" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9d9d9"/></radialGradient></defs>
+      <circle cx="50" cy="50" r="46" fill="url(#g)" stroke="#1a1a1a" stroke-width="2.5"/>
+      <polygon points="50,33 65,44 59,61 41,61 35,44" fill="#1a1a1a"/>
+      <g fill="#1a1a1a">
+        <path d="M50 4 L58 12 L50 20 L42 12 Z" transform="rotate(0 50 50)"/>
+        <path d="M50 4 L58 12 L50 20 L42 12 Z" transform="rotate(72 50 50)"/>
+        <path d="M50 4 L58 12 L50 20 L42 12 Z" transform="rotate(144 50 50)"/>
+        <path d="M50 4 L58 12 L50 20 L42 12 Z" transform="rotate(216 50 50)"/>
+        <path d="M50 4 L58 12 L50 20 L42 12 Z" transform="rotate(288 50 50)"/>
+      </g>
+      <g stroke="#1a1a1a" stroke-width="2" fill="none">
+        <path d="M50 33 L50 20 M65 44 L77 40 M59 61 L67 72 M41 61 L33 72 M35 44 L23 40"/>
+      </g>
+    </svg>
+    <small id="bolao">Bolão O Mundo É Uma Bola</small>
+    <h1 id="jogo">Carregando…</h1>
+    <div class="premio oculto" id="premio"></div>
+    <div class="sorteio oculto" id="c-sorteio">Sorteio: <b id="sorteio"></b></div>
+  </header>
+
+  <section class="prazos oculto" id="prazos">
+    <div class="fim oculto" id="c-fim" style="grid-column:1 / -1">
+      <div class="quando"><span>Apostas até</span><b id="fim"></b></div>
+      <div class="lembrete">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#25d366"/><path d="M7.5 16.8l.7-2.5a5 5 0 1 1 1.9 1.8z" fill="#fff"/></svg>
+        Não esqueça de enviar o comprovante do PIX no grupo do WhatsApp
+      </div>
+    </div>
+    <div class="falta oculto" id="falta"></div>
+  </section>
+
+  <section class="totais" aria-label="Total validado até agora">
+    <div><b id="t-valor">–</b><span>arrecadado</span></div>
+    <div><b id="t-cotas">–</b><span>cotas</span></div>
+    <div><b id="t-pessoas">–</b><span>apostadores</span></div>
+  </section>
+  <div class="pend" id="pend"></div>
+  <a class="ver-planilha oculto" id="link-planilha" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="#1f8a4c"/><path d="M7 8h10M7 12h10M7 16h10M12 8v8" stroke="#fff" stroke-width="1.6"/></svg>
+    Ver a planilha do bolão
+  </a>
+
+  <div class="fechado oculto" id="fechado">
+    <h2>Apostas encerradas</h2>
+    <p id="fechado-txt">O prazo para enviar apostas terminou. Boa sorte a todos!</p>
+  </div>
+
+  <form id="form" autocomplete="off" novalidate>
+    <label for="valor">Valor da aposta (R$)</label>
+    <input id="valor" type="text" inputmode="decimal" placeholder="Ex.: 12,00">
+    <div class="atalhos" id="atalhos"></div>
+    <div class="cotas" id="cotas"></div>
+
+    <div class="partilha oculto" id="partilha">
+      <span id="part-rot">Cada cota leva do prêmio</span>
+      <b id="part-valor">–</b>
+      <small id="part-obs"></small>
+    </div>
+
+    <label for="senha">Senha <span class="dica">· seu celular sem DDD, só números</span></label>
+    <input id="senha" type="password" inputmode="numeric" maxlength="9" placeholder="•••••••••">
+
+    <div class="pix" id="pix-form">
+      <div class="titulo">Faça o PIX para</div>
+      <div class="linha"><code class="chave"></code><button type="button" class="copiar">Copiar</button></div>
+      <div class="banco"></div>
+    </div>
+
+    <div class="botoes">
+      <button type="submit" class="enviar" id="enviar">Enviar</button>
+      <button type="button" class="cancelar" id="cancelar">Cancelar</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </form>
+
+  <div class="feito oculto" id="feito">
+    <div class="check">✓</div>
+    <h2 id="obrigado">Recebido!</h2>
+    <b class="valor" id="resumo"></b>
+    <p>Registrado! Aguarda a validação do administrador.</p>
+    <div class="pix">
+      <div class="titulo">Ainda não pagou? Faça o PIX de <b id="pagar-valor"></b> para</div>
+      <div class="linha"><code class="chave"></code><button type="button" class="copiar">Copiar</button></div>
+      <div class="banco"></div>
+    </div>
+    <div class="botoes" style="grid-template-columns:1fr"><button type="button" class="cancelar" id="novo">Fazer outro envio</button></div>
+  </div>
+
+  <section class="contato" aria-label="Fale com o administrador">
+    <p>Fale com o administrador</p>
+    <div class="botoes">
+      <a class="tel" id="btn-tel" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+        Ligar
+      </a>
+      <a class="zap" id="btn-zap" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3 .78.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.25-.12-1.47-.72-1.7-.8s-.39-.12-.56.12-.64.8-.78.97-.29.18-.54.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34a.46.46 0 0 0-.02-.43c-.06-.12-.56-1.34-.76-1.84s-.4-.42-.56-.43h-.48a.92.92 0 0 0-.67.31 2.8 2.8 0 0 0-.87 2.08 4.9 4.9 0 0 0 1.02 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.69 2.23.75 3.03.63a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .15-1.2c-.06-.11-.23-.17-.48-.29z"/></svg>
+        WhatsApp
+      </a>
+    </div>
+    <small id="tel-txt"></small>
+  </section>
+</div>
+
+<script>
+/* ======== CONFIGURE AQUI ======== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbycPFq4e5l4n7T82Y5hWo5UlnAWwvQjbFq5e6-ubOwId9aiI54DpOCGcKphuLSZu8xxDQ/exec';
+const ADMIN_CELULAR = '81994122497';   // DDD + número, só dígitos
+/* ================================ */
+
+const $ = id => document.getElementById(id);
+const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+let premio = 0, cotasValidadas = 0;
+let valorCota = 6, chavePix = '', fimMs = 0, sorteioMs = 0, desvio = 0, relogio = null;
+
+// "31/12/2026 20:00" no horário de Fortaleza/Recife (UTC-3) -> milissegundos
+function paraMs(txt) {
+  const m = String(txt || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\D+(\d{1,2}):(\d{2}))?/);
+  if (!m) return 0;
+  return Date.UTC(+m[3], +m[2] - 1, +m[1], +(m[4] || 23) + 3, +(m[5] || 59));
+}
+
+function diaSemana(txt) {
+  const m = String(txt).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(.*)/);
+  if (!m) return txt;
+  const dias = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  const d = new Date(+m[3], +m[2] - 1, +m[1]);
+  const hora = m[4].trim().replace(/^(\d{1,2}):(\d{2})$/, '$1h$2').replace(/h00$/, 'h');
+  return dias[d.getDay()] + ', ' + m[1].padStart(2, '0') + '/' + m[2].padStart(2, '0') + (hora ? ' às ' + hora : '');
+}
+
+function contagem() {
+  const alvo = fimMs || sorteioMs;
+  if (!alvo) return;
+  const resta = alvo - (Date.now() + desvio);
+  if (resta <= 0) {
+    if (fimMs) { encerrar(); return; }
+    $('falta').textContent = 'É hoje! Boa sorte a todos';
+    $('falta').classList.remove('oculto'); $('prazos').classList.remove('oculto');
+    return;
+  }
+  const min = Math.floor(resta / 60000), d = Math.floor(min / 1440), h = Math.floor(min % 1440 / 60), m = min % 60;
+  const partes = d ? [d + (d === 1 ? ' dia' : ' dias'), h + 'h'] : h ? [h + 'h', m + 'min'] : [m + (m === 1 ? ' minuto' : ' minutos')];
+  $('falta').textContent = ((d ? d : h ? h : m) === 1 ? 'Falta ' : 'Faltam ') + partes.filter(p => !/^0h$/.test(p)).join(' e ') +
+                           (fimMs ? ' para encerrar as apostas' : ' para o sorteio');
+  $('falta').classList.remove('oculto');
+  $('prazos').classList.remove('oculto');
+}
+
+function encerrar(txt) {
+  clearInterval(relogio);
+  $('falta').classList.add('oculto');
+  $('form').classList.add('oculto');
+  $('fechado').classList.remove('oculto');
+  if (txt) $('fechado-txt').textContent = txt;
+}
+
+async function chamar(metodo, dados) {
+  const op = metodo === 'POST' ? { method: 'POST', body: JSON.stringify(dados) } : {};
+  const r = await fetch(API_URL, op);  // sem Content-Type: evita bloqueio CORS do Apps Script
+  if (!r.ok) throw new Error('Falha de conexão (' + r.status + ').');
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.erro || 'Erro desconhecido.');
+  return j;
+}
+
+function lerValor() {
+  const t = $('valor').value.trim().replace(/\s|R\$/g, '');
+  const n = t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t;
+  return Math.round((parseFloat(n) || 0) * 100) / 100;
+}
+
+function mostraCotas() {
+  const v = lerValor(), el = $('cotas');
+  if (!v) { el.textContent = ''; el.className = 'cotas'; return; }
+  const c = v / valorCota;
+  if (Math.abs(c - Math.round(c)) > 1e-9) {
+    el.textContent = 'Use múltiplos de ' + brl(valorCota) + ' (6, 12, 18…)'; el.className = 'cotas ruim';
+  } else {
+    el.textContent = '= ' + c + (c === 1 ? ' cota' : ' cotas'); el.className = 'cotas';
+  }
+}
+
+function mostraPartilha() {
+  const box = $('partilha');
+  if (!premio) { box.classList.add('oculto'); return; }
+  box.classList.remove('oculto');
+  const v = lerValor(), n = v / valorCota;
+  const fmt = x => x.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 2 });
+  if (v > 0 && Math.abs(n - Math.round(n)) < 1e-9) {
+    const total = cotasValidadas + n;
+    $('part-rot').textContent = 'Sua partilha com ' + n + (n === 1 ? ' cota' : ' cotas') + ', se ganharmos';
+    $('part-valor').textContent = '≈ ' + fmt(premio * n / total);
+    $('part-obs').textContent = 'Estimativa: ' + n + ' de ' + total + ' cotas do bolão. Muda conforme entram novas apostas.';
+  } else if (cotasValidadas) {
+    $('part-rot').textContent = 'Cada cota leva do prêmio';
+    $('part-valor').textContent = fmt(premio / cotasValidadas);
+    $('part-obs').textContent = 'Prêmio dividido por ' + cotasValidadas + ' cotas validadas até agora.';
+  } else {
+    $('part-rot').textContent = 'Partilha do apostador';
+    $('part-valor').textContent = 'Digite um valor';
+    $('part-obs').textContent = 'Ainda não há cotas validadas.';
+  }
+}
+
+function montaAtalhos() {
+  $('atalhos').innerHTML = [1, 2, 3, 5, 10].map(n =>
+    `<button type="button" data-v="${n * valorCota}">${brl(n * valorCota).replace(',00', '')}</button>`).join('');
+}
+
+function mostraTotais(t) {
+  if (!t) return;
+  $('t-valor').textContent = brl(t.valor).replace(',00', '');
+  $('t-cotas').textContent = t.cotas;
+  $('t-pessoas').textContent = t.apostadores;
+  $('pend').textContent = t.pendentes ? t.pendentes + (t.pendentes === 1 ? ' envio aguardando' : ' envios aguardando') + ' validação' : '';
+}
+
+function erro(t) { const m = $('msg'); m.textContent = t; m.className = t ? 'msg erro' : 'msg'; }
+function limpar() { $('form').reset(); mostraCotas(); mostraPartilha(); erro(''); }
+
+async function copiar(btn) {
+  try { await navigator.clipboard.writeText(chavePix); btn.textContent = 'Copiado!'; }
+  catch (e) {
+    const code = btn.parentElement.querySelector('code'), r = document.createRange();
+    r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    btn.textContent = 'Selecionado';
+  }
+  setTimeout(() => btn.textContent = 'Copiar', 2000);
+}
+
+$('valor').addEventListener('input', () => { mostraCotas(); mostraPartilha(); });
+$('atalhos').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('valor').value = b.dataset.v + ',00'; mostraCotas(); mostraPartilha(); $('senha').focus();
+});
+$('senha').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+$('cancelar').addEventListener('click', limpar);
+$('novo').addEventListener('click', () => { limpar(); $('feito').classList.add('oculto'); $('form').classList.remove('oculto'); });
+document.querySelectorAll('.copiar').forEach(b => b.addEventListener('click', () => copiar(b)));
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  erro('');
+  const valor = lerValor(), senha = $('senha').value;
+  if (!valor) return erro('Digite o valor da aposta.');
+  if (Math.abs(valor / valorCota - Math.round(valor / valorCota)) > 1e-9) return erro('O valor precisa ser múltiplo de ' + brl(valorCota) + '.');
+  if (senha.length < 8) return erro('A senha é o seu celular sem DDD (8 ou 9 números).');
+  const b = $('enviar'); b.disabled = true; b.textContent = 'Enviando…';
+  try {
+    const j = await chamar('POST', { valor, senha });
+    $('obrigado').textContent = 'Obrigado, ' + j.nome.split(' (')[0] + '!';
+    $('resumo').textContent = brl(j.valor) + ' · ' + j.cotas + (j.cotas === 1 ? ' cota' : ' cotas');
+    $('pagar-valor').textContent = brl(j.valor);
+    $('form').classList.add('oculto'); $('feito').classList.remove('oculto');
+    carregar();
+  } catch (err) {
+    if (/encerrad/i.test(err.message)) encerrar(err.message);
+    else erro(err.message === 'Failed to fetch' ? 'Não consegui conectar. Verifique a internet e tente de novo.' : err.message);
+  } finally {
+    b.disabled = false; b.textContent = 'Enviar';
+  }
+});
+
+// Botões de contato com o administrador
+(() => {
+  const n = ADMIN_CELULAR.replace(/\D/g, '');
+  $('btn-tel').href = 'tel:+55' + n;
+  $('btn-zap').href = 'https://wa.me/55' + n + '?text=' + encodeURIComponent('Olá, Josué! Tenho uma dúvida sobre o bolão.');
+  $('tel-txt').textContent = '(' + n.slice(0, 2) + ') ' + n.slice(2, -4) + '-' + n.slice(-4);
+})();
+
+function carregar() {
+  return chamar('GET').then(j => {
+    $('bolao').textContent = j.bolao || 'Bolão';
+    $('jogo').textContent = j.jogo || '';
+    if (j.premio) { $('premio').textContent = j.premio; $('premio').classList.remove('oculto'); }
+    if (j.encerramento) { $('fim').textContent = diaSemana(j.encerramento); $('c-fim').classList.remove('oculto'); }
+    if (j.sorteio) { $('sorteio').textContent = diaSemana(j.sorteio); $('c-sorteio').classList.remove('oculto'); }
+    $('prazos').classList.toggle('oculto', !j.encerramento);
+    fimMs = j.encerramentoMs || paraMs(j.encerramento);
+    sorteioMs = paraMs(j.sorteio);
+    desvio = j.agoraMs ? j.agoraMs - Date.now() : 0;  // usa o relógio do servidor
+    clearInterval(relogio);
+    if (fimMs || sorteioMs) { contagem(); relogio = setInterval(contagem, 30000); }
+    valorCota = j.valorCota || 6;
+    chavePix = j.pixChave || '';
+    document.querySelectorAll('.chave').forEach(c => c.textContent = chavePix);
+    document.querySelectorAll('.banco').forEach(c => c.textContent = j.pixBanco || '');
+    document.querySelectorAll('.pix').forEach(p => p.classList.toggle('oculto', !chavePix));
+    montaAtalhos();
+    mostraTotais(j.totais);
+    premio = Number(j.premioValor) || 0;
+    cotasValidadas = (j.totais && j.totais.cotas) || 0;
+    mostraPartilha();
+    if (/^https:\/\//.test(j.linkPlanilha || '')) { $('link-planilha').href = j.linkPlanilha; $('link-planilha').classList.remove('oculto'); }
+
+  }).catch(() => { $('jogo').textContent = 'Bolão'; montaAtalhos(); });
+}
+carregar();
+</script>
+</body>
+</html>
