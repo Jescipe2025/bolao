@@ -123,6 +123,18 @@
   .contato .tel { background:#fff; color:var(--ink); border:2px solid var(--borda); }
   .contato .zap { background:#25d366; color:#fff; border:2px solid #25d366; }
   .contato small { display:block; margin-top:6px; color:var(--muted); font-size:.8rem; }
+  /* Janela (pegadinha) */
+  .janela-fundo { position:fixed; inset:0; background:rgba(0,0,0,.6); display:grid; place-items:center;
+                  padding:20px; z-index:100; animation:aparece .2s ease-out; }
+  .janela { width:100%; max-width:360px; background:#fff; border-radius:20px; padding:26px 22px 20px;
+            text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.35); animation:pula .35s cubic-bezier(.2,1.6,.4,1); }
+  .janela .icone { width:64px; height:64px; border-radius:50%; background:var(--erro-bg); color:var(--vinho);
+                   display:grid; place-items:center; margin:0 auto 14px; font-size:2.1rem; font-weight:900; }
+  .janela p { margin:0 0 20px; font-size:1.2rem; font-weight:800; line-height:1.35; color:var(--ink); }
+  .janela button { width:100%; background:var(--vinho); color:#fff; border:0; }
+  @keyframes aparece { from { opacity:0; } }
+  @keyframes pula { from { transform:scale(.7); opacity:0; } }
+  @media (prefers-reduced-motion:reduce) { .janela-fundo, .janela { animation:none; } }
   .oculto { display:none !important; }
 </style>
 </head>
@@ -217,6 +229,14 @@
       <div class="banco"></div>
     </div>
     <div class="botoes" style="grid-template-columns:1fr"><button type="button" class="cancelar" id="novo">Fazer outro envio</button></div>
+  </div>
+
+  <div class="janela-fundo oculto" id="janela" role="dialog" aria-modal="true" aria-labelledby="janela-msg">
+    <div class="janela">
+      <div class="icone">!</div>
+      <p id="janela-msg"></p>
+      <button type="button" id="janela-ok">OK</button>
+    </div>
   </div>
 
   <section class="contato" aria-label="Fale com o administrador">
@@ -353,6 +373,13 @@ function erro(t, forte) {
   const m = $('msg'); m.textContent = t; m.className = t ? 'msg erro' : 'msg';
   m.style.fontWeight = forte ? '800' : ''; m.style.fontSize = forte ? '1.1rem' : '';
 }
+function janela(t) {
+  $('janela-msg').textContent = t;
+  $('janela').classList.remove('oculto');
+  $('janela-ok').focus();
+}
+function fecharJanela() { $('janela').classList.add('oculto'); }
+
 function limpar() { $('form').reset(); mostraCotas(); mostraPartilha(); erro(''); }
 
 async function copiar(btn) {
@@ -372,6 +399,9 @@ $('atalhos').addEventListener('click', e => {
 });
 $('senha').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
 $('cancelar').addEventListener('click', limpar);
+$('janela-ok').addEventListener('click', fecharJanela);
+$('janela').addEventListener('click', e => { if (e.target.id === 'janela') fecharJanela(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharJanela(); });
 $('novo').addEventListener('click', () => { limpar(); $('feito').classList.add('oculto'); $('form').classList.remove('oculto'); });
 document.querySelectorAll('.copiar').forEach(b => b.addEventListener('click', () => copiar(b)));
 
@@ -392,7 +422,7 @@ $('form').addEventListener('submit', async e => {
     carregar();
   } catch (err) {
     if (/encerrad/i.test(err.message)) encerrar(err.message);
-    else if (err.bloqueado) erro(err.message, true);
+    else if (err.bloqueado) janela(err.message);
     else erro(err.message === 'Failed to fetch' ? 'Não consegui conectar. Verifique a internet e tente de novo.' : err.message);
   } finally {
     b.disabled = false; b.textContent = 'Enviar';
