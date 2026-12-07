@@ -11,11 +11,11 @@
 const CONFIG = {
   // Textos da tela (troque a cada rodada e publique uma nova versão)
   BOLAO: 'Bolão O Mundo É Uma Bola',
-  JOGO: 'Mega-Sena acumulada',
+  JOGO: 'Mega-Sena da Virada',
   ENCERRAMENTO: '30/12/2026 18:00',   // até quando aceita apostas (horário de Fortaleza)
   SORTEIO: '31/12/2026 20:00',        // data do sorteio
-  PREMIO: 'R$ 320 milhões',    // texto do topo (vazio = não mostra)
-  PREMIO_VALOR: 320000000,     // prêmio em número, para calcular a partilha (0 = não mostra o box)
+  PREMIO: 'R$ 1 bilhão',    // texto do topo (vazio = não mostra)
+  PREMIO_VALOR: 1000000000,     // prêmio em número, para calcular a partilha (0 = não mostra o box)
   PIX_CHAVE: 'josue.izidio@gmail.com',
   PIX_BANCO: 'Banco Inter',
 
