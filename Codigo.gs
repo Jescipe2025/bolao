@@ -26,6 +26,11 @@ const CONFIG = {
   COR_PENDENTE: '#fff200',     // amarelo: chegou valor, aguardando aprovação
   COLUNA_AGUARDANDO: 'AGUARDANDO APROVAÇÃO',
 
+  // Números que NÃO podem enviar (celular sem DDD) e a mensagem que aparece para cada um
+  BLOQUEADOS: {
+    '994122497': 'Mas é teimosa, vai morrer tentando enviar - Eu já disse para não enviar. Runnnn',  // TESTE: troque por 988674550
+  },
+
   VALOR_COTA: 6,
   MAX_VALOR: 600,
 
@@ -195,6 +200,8 @@ function testarAviso() {
 function doPost(e) {
   try {
     const req = JSON.parse(e.postData.contents || '{}');
+    const bloqueio = bloqueado_(req.senha);
+    if (bloqueio) return json_({ ok: false, bloqueado: true, erro: bloqueio });
     const achado = autentica_(req.senha);
     if (!achado) {
       Utilities.sleep(800);
@@ -228,6 +235,16 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, erro: String(err.message || err) });
   }
+}
+
+/** Devolve a mensagem se o número estiver em CONFIG.BLOQUEADOS (compara os 8 últimos dígitos). */
+function bloqueado_(senha) {
+  const d = String(senha || '').replace(/\D/g, '').slice(-8);
+  if (d.length < 8) return null;
+  for (const [num, msg] of Object.entries(CONFIG.BLOQUEADOS || {})) {
+    if (String(num).replace(/\D/g, '').slice(-8) === d) return msg;
+  }
+  return null;
 }
 
 /** A senha é o celular sem DDD. Compara os 8 últimos dígitos (funciona com ou sem o 9 na frente). */
